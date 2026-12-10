@@ -1,3 +1,47 @@
+# NotiFilter SMS (fork)
+
+This is a fork of [NotiFilter](https://github.com/BURG3R5/NotiFilter) by Aditya Rajput (GPL-3.0).
+All upstream features are unchanged. It adds one filter action, **Delete the SMS**, meant for
+automatically removing spam texts that your NotiFilter filters match.
+
+- Package ID: `co.adityarajput.notifilter.smsdelete` (installs next to the official app), name "NotiFilter SMS"
+- Signing certificate SHA-256 (fork releases):
+  `59:F4:52:1B:BF:17:47:09:99:B4:E9:F6:10:73:CF:FE:5C:59:A4:7A:D5:99:09:20:6C:69:10:6C:EC:48:3D:C6`
+- Release builds use R8 and resource shrinking; no new libraries, background services, wakelocks or polling.
+
+### Two modes (chosen per filter)
+
+1. **Accessibility (no root).** An opt-in Accessibility Service ("NotiFilter SMS: delete SMS"),
+   limited to Google Messages (`com.google.android.apps.messaging`). When the filter fires it opens
+   the conversation through the notification, long-presses the message, taps **Delete**, confirms,
+   then returns to the home screen. It subscribes to no events while nothing is queued.
+2. **Root.** Opens one `su` shell, finds the matching message in `content://sms` (notification text,
+   sender number when the title is a number, and a short time window around the notification),
+   deletes it by `_id`, verifies, then dismisses the notification. Root is checked once and the result
+   is shown in the action settings.
+
+### Setup
+
+1. Install the APK, open NotiFilter SMS and grant notification access (as with upstream NotiFilter).
+2. Create a filter for **Messages** with your spam pattern, and pick the action **Delete the SMS**.
+3. Accessibility mode: tap **Enable service** and turn on *NotiFilter SMS: delete SMS* in
+   Settings → Accessibility (on Android 13+ you may first need App info → ⋮ → *Allow restricted settings*).
+   Root mode: tap **Check root access** and grant su in your root manager.
+4. Google Messages stays your default SMS app.
+
+### Limitations
+
+- Accessibility mode works only while the phone is unlocked. Texts that arrive while locked are deleted
+  right after the next unlock (if within 30 minutes); Messages will briefly open on screen.
+- It drives Google Messages' UI, so a Messages update can break it. Button labels are matched
+  case-insensitively against "Delete" (English); you can change the label(s) in the action settings.
+- Root mode deletes from Android's SMS database; Google Messages keeps its own copy and may keep
+  showing the message until it resyncs.
+- RCS chats are not SMS and are not handled by root mode.
+- Filters using this action can't be imported into the official NotiFilter.
+
+---
+
 <img width="192" height="192" alt="NotiFilter app icon" src="https://github.com/BURG3R5/NotiFilter/blob/dev/metadata/en-US/images/icon.png" />
 
 ![F-Droid downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgithub.com%2Fkitswas%2Ffdroid-metrics-dashboard%2Fraw%2Frefs%2Fheads%2Fmain%2Fprocessed%2Ftotal%2Fco.adityarajput.notifilter.json&query=%24.total_downloads&logo=fdroid&style=flat-square&label=F-Droid%20downloads) ![GitHub downloads](https://img.shields.io/github/downloads/BURG3R5/NotiFilter/total?style=flat-square&logo=github&label=GitHub%20downloads)

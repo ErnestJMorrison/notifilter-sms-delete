@@ -36,4 +36,20 @@ object Preferences {
     var brightness
         get() = settings.getInt(BRIGHTNESS, 1)
         set(value) = settings.edit { putInt(BRIGHTNESS, value) }
+
+    // region NotiFilter SMS additions
+    /** 0 = not checked yet, 1 = root granted, 2 = root unavailable/denied */
+    private const val ROOT_STATUS = "root_status"
+    var rootStatus
+        get() = state.getInt(ROOT_STATUS, 0)
+        set(value) = state.edit { putInt(ROOT_STATUS, value) }
+
+    /** Comma-separated, case-insensitive labels of the Delete button/confirmation in Google Messages */
+    private const val SMS_DELETE_LABELS = "sms_delete_labels"
+    const val DEFAULT_SMS_DELETE_LABELS = "Delete"
+    var smsDeleteLabels: String
+        get() = settings.getString(SMS_DELETE_LABELS, DEFAULT_SMS_DELETE_LABELS)
+            ?.takeIf { it.isNotBlank() } ?: DEFAULT_SMS_DELETE_LABELS
+        set(value) = settings.edit { putString(SMS_DELETE_LABELS, value) }
+    // endregion
 }

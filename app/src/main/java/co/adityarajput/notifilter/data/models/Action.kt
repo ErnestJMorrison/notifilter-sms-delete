@@ -79,6 +79,12 @@ sealed class Action {
     @Serializable
     data class READ(val speechTemplate: String) : Action()
 
+    /**
+     * NotiFilter SMS addition: deletes the SMS that produced the notification.
+     */
+    @Serializable
+    data class DELETE_SMS(val mode: SmsDeleteMode = SmsDeleteMode.ACCESSIBILITY) : Action()
+
     @Composable
     fun verb(isGlance: Boolean = false, context: Context? = null): String {
         @Composable
@@ -163,6 +169,14 @@ sealed class Action {
             is REPLACE -> getString(R.string.replace_short, titleTemplate, contentTemplate)
 
             is READ -> getString(R.string.read_short, speechTemplate)
+
+            is DELETE_SMS -> getString(
+                R.string.delete_sms_short,
+                getString(
+                    if (mode == SmsDeleteMode.ROOT) R.string.delete_sms_mode_root
+                    else R.string.delete_sms_mode_accessibility,
+                ),
+            )
         }
     }
 
@@ -181,6 +195,7 @@ sealed class Action {
             is DISMISS_STALE -> R.string.dismiss_stale_long
             is REPLACE -> R.string.replace_long
             is READ -> R.string.read_long
+            is DELETE_SMS -> R.string.delete_sms_long
         },
     )
 
@@ -193,6 +208,7 @@ sealed class Action {
                 DELAY(), DEBOUNCE(2.0), MUTE, ALERT(2.0),
                 DISTURB(5.0), DISMISS_STALE(15.0),
                 REPLACE($$"${app} - ${title}", $$"${content}"), READ($$"${title}: ${content}"),
+                DELETE_SMS(),
             )
         }
 
@@ -244,6 +260,10 @@ sealed class Action {
                     return READ(it[1])
                 }
 
+                DELETE_SMS_REGEX.matchEntire(value)?.groupValues?.let {
+                    return DELETE_SMS(SmsDeleteMode.valueOf(it[1]))
+                }
+
                 Logger.e("Action.fromString", value)
                 throw IllegalArgumentException("Can't convert $value into an Action")
             }
@@ -263,5 +283,9 @@ sealed class Action {
         private val REPLACE_REGEX =
             Regex("^REPLACE\\(titleTemplate=(.*?), contentTemplate=(.*)\\)$")
         private val READ_REGEX = Regex("^READ\\(speechTemplate=(.*?)\\)$")
+        private val DELETE_SMS_REGEX = Regex("^DELETE_SMS\\(mode=(ROOT|ACCESSIBILITY)\\)$")
     }
 }
+
+@Serializable
+enum class SmsDeleteMode { ROOT, ACCESSIBILITY }

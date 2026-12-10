@@ -883,6 +883,13 @@ private fun ColumnScope.ActionPage(viewModel: UpsertFilterViewModel) {
                 }
             }
         }
+        AnimatedVisibility(it is Action.DELETE_SMS && viewModel.state.values.action is Action.DELETE_SMS) {
+            DeleteSmsOptions(
+                (viewModel.state.values.action as? Action.DELETE_SMS) ?: Action.DELETE_SMS(),
+            ) { value ->
+                viewModel.updateForm(viewModel.state.page, viewModel.state.values.copy(action = value))
+            }
+        }
         AnimatedVisibility(it is Action.READ && viewModel.state.values.action is Action.READ) {
             val action = (viewModel.state.values.action as? Action.READ)
                 ?: Action.READ($$"${title}: ${content}")

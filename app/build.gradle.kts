@@ -16,7 +16,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "co.adityarajput.notifilter"
+        applicationId = "co.adityarajput.notifilter.smsdelete"
         minSdk = 29
         targetSdk = 36
         versionCode = 40
@@ -42,6 +42,7 @@ android {
             resValue("string", "app_name_launcher", "NotiFilter Nightly")
         }
         release {
+            resValue("string", "app_name_launcher", "NotiFilter SMS")
             isDebuggable = false
             isMinifyEnabled = true
             isShrinkResources = true

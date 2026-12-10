@@ -400,6 +400,9 @@ class NotificationListener : NotificationListenerService() {
                     sbn.id,
                 )
             }
+
+            is Action.DELETE_SMS ->
+                return SmsDelete.execute(this, filter.action, sbn, notification, intents, serviceScope)
         }
 
         return true

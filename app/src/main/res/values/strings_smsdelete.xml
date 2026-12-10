@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- NotiFilter SMS additions (English only) -->
+<resources>
+    <string name="delete_sms_short" translatable="false">delete the SMS (%1$s)</string>
+    <string name="delete_sms_long" translatable="false">Delete the SMS (root or Accessibility)</string>
+    <string name="delete_sms_mode_root" translatable="false">root</string>
+    <string name="delete_sms_mode_accessibility" translatable="false">Accessibility</string>
+    <string name="delete_sms_mode_root_long" translatable="false">Root: delete it from the SMS database with su</string>
+    <string name="delete_sms_mode_accessibility_long" translatable="false">Accessibility: open it in Google Messages and tap Delete for you</string>
+    <string name="delete_sms_root_unknown" translatable="false">Root access hasn\'t been checked yet.</string>
+    <string name="delete_sms_root_granted" translatable="false">Root access granted.</string>
+    <string name="delete_sms_root_unavailable" translatable="false">Root is not available or was denied. This mode won\'t work on this phone.</string>
+    <string name="delete_sms_check_root" translatable="false">Check root access</string>
+    <string name="delete_sms_root_note" translatable="false">Google Messages keeps its own copy of messages, so a deleted SMS may stay visible there until Messages resyncs. RCS chats aren\'t SMS and can\'t be deleted this way.</string>
+    <string name="delete_sms_service_disabled" translatable="false">Enable the "NotiFilter SMS: delete SMS" Accessibility service. It only acts on Google Messages and stays idle until a filter fires.</string>
+    <string name="delete_sms_service_enabled" translatable="false">Accessibility service is on.</string>
+    <string name="delete_sms_labels" translatable="false">Delete button label(s), comma-separated</string>
+    <string name="delete_sms_accessibility_note" translatable="false">Works only while the phone is unlocked (texts that arrive while locked are deleted right after you unlock, for up to 30 minutes). Google Messages will briefly open, then you\'re sent to the home screen. May break when Google Messages updates its UI. Only Google Messages in English is supported by default; change the label above for other languages.</string>
+    <string name="sms_delete_accessibility_label" translatable="false">NotiFilter SMS: delete SMS</string>
+    <string name="sms_delete_accessibility_description" translatable="false">Used only by NotiFilter SMS filters with the "Delete the SMS" action in Accessibility mode. When such a filter matches a Google Messages notification, it opens the conversation, long-presses the message, taps Delete and confirms, then goes to the home screen. It reads nothing and does nothing while no delete is pending, and only works with Google Messages.</string>
+</resources>

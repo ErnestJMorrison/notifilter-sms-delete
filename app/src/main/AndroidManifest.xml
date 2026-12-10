@@ -99,5 +99,19 @@
                 android:name="android.accessibilityservice"
                 android:resource="@xml/accessibility_service_config" />
         </service>
+        <!-- NotiFilter SMS: opt-in service used only by the "Delete SMS" action (Accessibility mode) -->
+        <service
+            android:name=".services.SmsDeleteAccessibility"
+            android:exported="false"
+            android:label="@string/sms_delete_accessibility_label"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE"
+            tools:ignore="AccessibilityPolicy">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/sms_delete_accessibility_config" />
+        </service>
     </application>
 </manifest>

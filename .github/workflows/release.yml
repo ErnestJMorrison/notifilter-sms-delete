@@ -11,6 +11,8 @@ concurrency:
 
 jobs:
   build-and-release:
+    # NotiFilter SMS: upstream release job (needs upstream secrets); this fork uses smsdelete_release.yml
+    if: github.repository == 'BURG3R5/NotiFilter'
     runs-on: ubuntu-latest
     permissions: write-all
     steps:

@@ -17,6 +17,7 @@ import androidx.core.app.ActivityCompat.requestPermissions
 import androidx.core.net.toUri
 import co.adityarajput.notifilter.data.models.Action
 import co.adityarajput.notifilter.data.models.Filter
+import co.adityarajput.notifilter.data.models.SmsDeleteMode
 
 enum class Permission {
     NOTIFICATION_LISTENER,
@@ -99,7 +100,10 @@ fun Context.request(permission: Permission, remove: Boolean = false) = try {
 }
 
 fun permissionsRequired(filters: List<Filter>) = buildList {
-    if (filters.any { it.action is Action.TAP_NOTIFICATION })
+    if (filters.any {
+            it.action is Action.TAP_NOTIFICATION ||
+                    (it.action as? Action.DELETE_SMS)?.mode == SmsDeleteMode.ACCESSIBILITY
+        })
         add(Permission.ACCESSIBILITY_SERVICE)
 
     if (filters.any { it.action is Action.ALERT || it.action is Action.REPLACE })
