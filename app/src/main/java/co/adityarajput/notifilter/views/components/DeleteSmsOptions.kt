@@ -17,11 +17,13 @@ import co.adityarajput.notifilter.services.Preferences
 import co.adityarajput.notifilter.services.SmsDeleteAccessibility
 import co.adityarajput.notifilter.utils.Permission
 import co.adityarajput.notifilter.utils.RootSms
+import co.adityarajput.notifilter.utils.ShizukuSms
 import co.adityarajput.notifilter.utils.request
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import rikka.shizuku.Shizuku
 
 /**
  * NotiFilter SMS: options shown under the "Delete the SMS" action.
@@ -34,6 +36,7 @@ fun DeleteSmsOptions(action: Action.DELETE_SMS, onChange: (Action.DELETE_SMS) ->
     var checkingRoot by remember { mutableStateOf(false) }
     var serviceRunning by remember { mutableStateOf(SmsDeleteAccessibility.isRunning) }
     var labels by remember { mutableStateOf(Preferences.smsDeleteLabels) }
+    var shizukuStatus by remember { mutableStateOf(ShizukuSms.Status.NOT_RUNNING) }
 
     fun checkRoot() {
         if (checkingRoot) return
@@ -49,6 +52,30 @@ fun DeleteSmsOptions(action: Action.DELETE_SMS, onChange: (Action.DELETE_SMS) ->
     // INFO: Detect root once, the first time root mode is shown
     LaunchedEffect(action.mode) {
         if (action.mode == SmsDeleteMode.ROOT && rootStatus == RootSms.STATUS_UNKNOWN) checkRoot()
+    }
+
+    // INFO: Ask for Shizuku permission when Shizuku mode is picked, then refresh the status
+    // only while this form is visible in Shizuku mode
+    LaunchedEffect(action.mode) {
+        if (action.mode != SmsDeleteMode.SHIZUKU) return@LaunchedEffect
+        if (ShizukuSms.status() == ShizukuSms.Status.NOT_GRANTED) ShizukuSms.requestPermission()
+        while (true) {
+            shizukuStatus = ShizukuSms.status()
+            delay(1000)
+        }
+    }
+    DisposableEffect(Unit) {
+        val listener = Shizuku.OnRequestPermissionResultListener { _, _ -> shizukuStatus = ShizukuSms.status() }
+        try {
+            Shizuku.addRequestPermissionResultListener(listener)
+        } catch (_: Throwable) {
+        }
+        onDispose {
+            try {
+                Shizuku.removeRequestPermissionResultListener(listener)
+            } catch (_: Throwable) {
+            }
+        }
     }
 
     // INFO: Refresh the service status only while this form is visible in Accessibility mode
@@ -67,6 +94,7 @@ fun DeleteSmsOptions(action: Action.DELETE_SMS, onChange: (Action.DELETE_SMS) ->
     ) {
         listOf(
             SmsDeleteMode.ACCESSIBILITY to R.string.delete_sms_mode_accessibility_long,
+            SmsDeleteMode.SHIZUKU to R.string.delete_sms_mode_shizuku_long,
             SmsDeleteMode.ROOT to R.string.delete_sms_mode_root_long,
         ).forEach { (mode, label) ->
             Row(
@@ -107,6 +135,31 @@ fun DeleteSmsOptions(action: Action.DELETE_SMS, onChange: (Action.DELETE_SMS) ->
                         fontWeight = FontWeight.Normal,
                     )
                 }
+                SupportText(stringResource(R.string.delete_sms_root_note))
+            }
+
+            SmsDeleteMode.SHIZUKU -> {
+                when (shizukuStatus) {
+                    ShizukuSms.Status.GRANTED -> SupportText(stringResource(R.string.delete_sms_shizuku_granted))
+                    ShizukuSms.Status.NOT_RUNNING -> ErrorText(R.string.delete_sms_shizuku_not_running)
+                    ShizukuSms.Status.UNSUPPORTED -> ErrorText(R.string.delete_sms_shizuku_unsupported)
+                    ShizukuSms.Status.DENIED -> ErrorText(R.string.delete_sms_shizuku_denied)
+                    ShizukuSms.Status.NOT_GRANTED -> {
+                        ErrorText(R.string.delete_sms_shizuku_not_granted)
+                        Button(
+                            { ShizukuSms.requestPermission() },
+                            Modifier.align(Alignment.CenterHorizontally),
+                            colors = ButtonDefaults.buttonColors(contentColor = MaterialTheme.colorScheme.onPrimaryContainer),
+                        ) {
+                            Text(
+                                stringResource(R.string.delete_sms_shizuku_grant),
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.Normal,
+                            )
+                        }
+                    }
+                }
+                SupportText(stringResource(R.string.delete_sms_shizuku_note))
                 SupportText(stringResource(R.string.delete_sms_root_note))
             }
 

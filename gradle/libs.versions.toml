@@ -17,6 +17,7 @@ ksp = "2.3.4"
 jemoji = "1.7.6"
 acra = "5.13.1"
 betterParse = "0.4.4"
+shizuku = "13.1.5"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -45,6 +46,8 @@ aboutlibraries-compose = { group = "com.mikepenz", name = "aboutlibraries-compos
 jemoji = { group = "net.fellbaum", name = "jemoji", version.ref = "jemoji" }
 acra-dialog = { group = "ch.acra", name = "acra-dialog", version.ref = "acra" }
 acra-mail = { group = "ch.acra", name = "acra-mail", version.ref = "acra" }
+shizuku-api = { group = "dev.rikka.shizuku", name = "api", version.ref = "shizuku" }
+shizuku-provider = { group = "dev.rikka.shizuku", name = "provider", version.ref = "shizuku" }
 better-parse = { module = "com.github.h0tk3y.betterParse:better-parse", version.ref = "betterParse" }
 
 [plugins]

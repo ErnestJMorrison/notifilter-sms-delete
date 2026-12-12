@@ -19,8 +19,8 @@ android {
         applicationId = "co.adityarajput.notifilter.smsdelete"
         minSdk = 29
         targetSdk = 36
-        versionCode = 40
-        versionName = "4.17.1"
+        versionCode = 41
+        versionName = "4.17.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -97,6 +97,8 @@ dependencies {
     implementation(libs.acra.dialog)
     implementation(libs.acra.mail)
     implementation(project(":evaluator"))
+    implementation(libs.shizuku.api)
+    implementation(libs.shizuku.provider)
 
     testImplementation(kotlin("test"))
 

@@ -173,8 +173,11 @@ sealed class Action {
             is DELETE_SMS -> getString(
                 R.string.delete_sms_short,
                 getString(
-                    if (mode == SmsDeleteMode.ROOT) R.string.delete_sms_mode_root
-                    else R.string.delete_sms_mode_accessibility,
+                    when (mode) {
+                        SmsDeleteMode.ROOT -> R.string.delete_sms_mode_root
+                        SmsDeleteMode.SHIZUKU -> R.string.delete_sms_mode_shizuku
+                        SmsDeleteMode.ACCESSIBILITY -> R.string.delete_sms_mode_accessibility
+                    },
                 ),
             )
         }
@@ -283,9 +286,9 @@ sealed class Action {
         private val REPLACE_REGEX =
             Regex("^REPLACE\\(titleTemplate=(.*?), contentTemplate=(.*)\\)$")
         private val READ_REGEX = Regex("^READ\\(speechTemplate=(.*?)\\)$")
-        private val DELETE_SMS_REGEX = Regex("^DELETE_SMS\\(mode=(ROOT|ACCESSIBILITY)\\)$")
+        private val DELETE_SMS_REGEX = Regex("^DELETE_SMS\\(mode=(ROOT|ACCESSIBILITY|SHIZUKU)\\)$")
     }
 }
 
 @Serializable
-enum class SmsDeleteMode { ROOT, ACCESSIBILITY }
+enum class SmsDeleteMode { ROOT, ACCESSIBILITY, SHIZUKU }

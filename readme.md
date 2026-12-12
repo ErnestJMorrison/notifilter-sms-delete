@@ -7,9 +7,10 @@ automatically removing spam texts that your NotiFilter filters match.
 - Package ID: `co.adityarajput.notifilter.smsdelete` (installs next to the official app), name "NotiFilter SMS"
 - Signing certificate SHA-256 (fork releases):
   `59:F4:52:1B:BF:17:47:09:99:B4:E9:F6:10:73:CF:FE:5C:59:A4:7A:D5:99:09:20:6C:69:10:6C:EC:48:3D:C6`
-- Release builds use R8 and resource shrinking; no new libraries, background services, wakelocks or polling.
+- Release builds use R8 and resource shrinking. The only added library is the small Shizuku API (used only
+  in Shizuku mode); no background services, wakelocks or polling.
 
-### Two modes (chosen per filter)
+### Three modes (chosen per filter)
 
 1. **Accessibility (no root).** An opt-in Accessibility Service ("NotiFilter SMS: delete SMS"),
    limited to Google Messages (`com.google.android.apps.messaging`). When the filter fires it opens
@@ -19,6 +20,11 @@ automatically removing spam texts that your NotiFilter filters match.
    sender number when the title is a number, and a short time window around the notification),
    deletes it by `_id`, verifies, then dismisses the notification. Root is checked once and the result
    is shown in the action settings.
+3. **Shizuku (no root).** Same lookup and deletion as root mode, but run as Android's shell user through
+   [Shizuku](https://shizuku.rikka.app/). For each deletion a short-lived helper process is started via
+   Shizuku, it allows the shell user's `READ_SMS`/`WRITE_SMS` app ops (`cmd appops set com.android.shell
+   WRITE_SMS allow`; these stay allowed), deletes the message, and is stopped again. If Shizuku isn't
+   running when a text arrives, the text is left alone and nothing crashes.
 
 ### Setup
 
@@ -27,6 +33,14 @@ automatically removing spam texts that your NotiFilter filters match.
 3. Accessibility mode: tap **Enable service** and turn on *NotiFilter SMS: delete SMS* in
    Settings → Accessibility (on Android 13+ you may first need App info → ⋮ → *Allow restricted settings*).
    Root mode: tap **Check root access** and grant su in your root manager.
+   Shizuku mode (no root):
+   1. Install [Shizuku](https://shizuku.rikka.app/download/) (Play Store or GitHub).
+   2. Turn on Developer options → **Wireless debugging** (connect to Wi-Fi), then in Shizuku tap
+      **Start** under "Start via Wireless debugging" and pair once using the pairing code
+      (Shizuku's guide: https://shizuku.rikka.app/guide/setup/).
+   3. Pick **Shizuku (no root)** in the action and allow NotiFilter SMS when Shizuku asks
+      (or later in Shizuku → Authorized applications).
+   4. Shizuku stops on every reboot: start it again from the Shizuku app after each restart.
 4. Google Messages stays your default SMS app.
 
 ### Limitations
@@ -35,9 +49,11 @@ automatically removing spam texts that your NotiFilter filters match.
   right after the next unlock (if within 30 minutes); Messages will briefly open on screen.
 - It drives Google Messages' UI, so a Messages update can break it. Button labels are matched
   case-insensitively against "Delete" (English); you can change the label(s) in the action settings.
-- Root mode deletes from Android's SMS database; Google Messages keeps its own copy and may keep
+- Root and Shizuku modes delete from Android's SMS database; Google Messages keeps its own copy and may keep
   showing the message until it resyncs.
-- RCS chats are not SMS and are not handled by root mode.
+- Shizuku mode has the same limits as root mode (Messages may keep showing its copy for a while), and only
+  works while Shizuku is running.
+- RCS chats are not SMS (they are not in `content://sms`) and are not handled by root or Shizuku mode.
 - Filters using this action can't be imported into the official NotiFilter.
 
 ---

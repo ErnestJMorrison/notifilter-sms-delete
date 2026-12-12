@@ -2,8 +2,17 @@
 <!-- NotiFilter SMS additions (English only) -->
 <resources>
     <string name="delete_sms_short" translatable="false">delete the SMS (%1$s)</string>
-    <string name="delete_sms_long" translatable="false">Delete the SMS (root or Accessibility)</string>
+    <string name="delete_sms_long" translatable="false">Delete the SMS (Shizuku, root or Accessibility)</string>
     <string name="delete_sms_mode_root" translatable="false">root</string>
+    <string name="delete_sms_mode_shizuku" translatable="false">Shizuku</string>
+    <string name="delete_sms_mode_shizuku_long" translatable="false">Shizuku (no root): delete it from the SMS database through Shizuku</string>
+    <string name="delete_sms_shizuku_granted" translatable="false">Shizuku is running and NotiFilter SMS is allowed.</string>
+    <string name="delete_sms_shizuku_not_running" translatable="false">Shizuku isn\'t installed or isn\'t running. Install Shizuku, start it with Wireless debugging, then come back.</string>
+    <string name="delete_sms_shizuku_unsupported" translatable="false">This Shizuku version is too old. Update Shizuku.</string>
+    <string name="delete_sms_shizuku_not_granted" translatable="false">Shizuku is running, but NotiFilter SMS isn\'t allowed yet.</string>
+    <string name="delete_sms_shizuku_denied" translatable="false">Shizuku permission was denied. Allow NotiFilter SMS in the Shizuku app.</string>
+    <string name="delete_sms_shizuku_grant" translatable="false">Allow in Shizuku</string>
+    <string name="delete_sms_shizuku_note" translatable="false">Shizuku must be running when the text arrives; start it again after every reboot, or texts are left alone. Only a short-lived helper runs while deleting.</string>
     <string name="delete_sms_mode_accessibility" translatable="false">Accessibility</string>
     <string name="delete_sms_mode_root_long" translatable="false">Root: delete it from the SMS database with su</string>
     <string name="delete_sms_mode_accessibility_long" translatable="false">Accessibility: open it in Google Messages and tap Delete for you</string>

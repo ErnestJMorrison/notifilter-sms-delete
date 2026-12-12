@@ -48,6 +48,14 @@ object SmsDelete {
                 true
             }
 
+            SmsDeleteMode.SHIZUKU -> {
+                scope.launch(Dispatchers.IO) {
+                    val deleted = ShizukuSms.delete(listener, notification.title, notification.content, sbn.postTime)
+                    if (deleted) withContext(Dispatchers.Main) { listener.dismissNotification(sbn.key) }
+                }
+                true
+            }
+
             SmsDeleteMode.ACCESSIBILITY -> {
                 val queued = SmsDeleteAccessibility.enqueue(
                     SmsDeleteAccessibility.Job(sbn.key, intents, notification.title, notification.content),
@@ -87,7 +95,73 @@ object RootSms {
         return granted
     }
 
-    private data class Sms(val id: Long, val date: Long, val address: String, val body: String)
+    /**
+     * Finds the SMS that matches the notification (text + sender + time window) and deletes it.
+     * Call off the main thread.
+     */
+    fun delete(title: String, text: String, postTime: Long): Boolean {
+        val process = try {
+            ProcessBuilder("su").redirectErrorStream(true).start()
+        } catch (e: Exception) {
+            Logger.e(TAG, "su not available", e)
+            Preferences.rootStatus = STATUS_UNAVAILABLE
+            return false
+        }
+
+        // INFO: Watchdog so a stuck su prompt never hangs the IO thread
+        val watchdog = Thread {
+            try {
+                Thread.sleep(30_000)
+                process.destroy()
+            } catch (_: InterruptedException) {
+            }
+        }.apply { isDaemon = true; start() }
+
+        try {
+            val input = OutputStreamWriter(process.outputStream)
+            val output = BufferedReader(InputStreamReader(process.inputStream))
+
+            fun exec(command: String): List<String>? {
+                input.write("$command; echo $END\n")
+                input.flush()
+                val lines = mutableListOf<String>()
+                while (true) {
+                    val line = output.readLine() ?: return null
+                    if (line == END) return lines
+                    lines += line
+                }
+            }
+
+            val deleted = SmsDb.deleteMatching(
+                TAG, title, text, postTime,
+                onShellDead = {
+                    Logger.e(TAG, "su session ended (root denied?)")
+                    Preferences.rootStatus = STATUS_UNAVAILABLE
+                },
+                onShellAlive = { Preferences.rootStatus = STATUS_GRANTED },
+                exec = ::exec,
+            )
+
+            input.write("exit\n")
+            input.flush()
+            return deleted
+        } catch (e: Exception) {
+            Logger.e(TAG, "Root delete failed", e)
+            return false
+        } finally {
+            watchdog.interrupt()
+            process.destroy()
+        }
+    }
+}
+
+/**
+ * Shared by root and Shizuku modes: finds the SMS in `content://sms` that matches the notification
+ * (text, sender number when the title is a number, and a -2/+1 min window around the notification)
+ * using the `content` shell command, deletes it by `_id` and verifies.
+ */
+internal object SmsDb {
+    data class Sms(val id: Long, val date: Long, val address: String, val body: String)
 
     private val ROW_REGEX = Regex(
         "^Row: \\d+ _id=(\\d+), date=(\\d+), address=(.*?), body=(.*)$",
@@ -132,81 +206,46 @@ object RootSms {
     }
 
     /**
-     * Finds the SMS that matches the notification (text + sender + time window) and deletes it.
-     * Call off the main thread.
+     * @param exec runs one shell command and returns its output lines, or null if the shell died
+     * @return whether the SMS was deleted
      */
-    fun delete(title: String, text: String, postTime: Long): Boolean {
-        val process = try {
-            ProcessBuilder("su").redirectErrorStream(true).start()
-        } catch (e: Exception) {
-            Logger.e(TAG, "su not available", e)
-            Preferences.rootStatus = STATUS_UNAVAILABLE
-            return false
-        }
+    fun deleteMatching(
+        tag: String,
+        title: String,
+        text: String,
+        postTime: Long,
+        onShellDead: () -> Unit = {},
+        onShellAlive: () -> Unit = {},
+        exec: (String) -> List<String>?,
+    ): Boolean {
+        val since = postTime - 2 * 60_000L
+        val until = postTime + 60_000L
+        var target: Sms? = null
 
-        // INFO: Watchdog so a stuck su prompt never hangs the IO thread
-        val watchdog = Thread {
-            try {
-                Thread.sleep(30_000)
-                process.destroy()
-            } catch (_: InterruptedException) {
-            }
-        }.apply { isDaemon = true; start() }
-
-        try {
-            val input = OutputStreamWriter(process.outputStream)
-            val output = BufferedReader(InputStreamReader(process.inputStream))
-
-            fun exec(command: String): List<String>? {
-                input.write("$command; echo $END\n")
-                input.flush()
-                val lines = mutableListOf<String>()
-                while (true) {
-                    val line = output.readLine() ?: return null
-                    if (line == END) return lines
-                    lines += line
-                }
-            }
-
-            val since = postTime - 2 * 60_000L
-            val until = postTime + 60_000L
-            var target: Sms? = null
-
-            // INFO: Messages may write the SMS slightly after posting the notification; retry briefly.
-            for (attempt in 0 until 4) {
-                val lines = exec(
-                    "content query --uri content://sms --projection _id:date:address:body " +
-                            "--where \"date>=$since AND date<=$until\" --sort \"date DESC\"",
-                ) ?: run {
-                    Logger.e(TAG, "su session ended (root denied?)")
-                    Preferences.rootStatus = STATUS_UNAVAILABLE
-                    return false
-                }
-                Preferences.rootStatus = STATUS_GRANTED
-                target = parseRows(lines).firstOrNull { matches(it, title, text) }
-                if (target != null) break
-                Thread.sleep(1500)
-            }
-
-            if (target == null) {
-                Logger.i(TAG, "No SMS matched notification from \"$title\"")
+        // INFO: Messages may write the SMS slightly after posting the notification; retry briefly.
+        for (attempt in 0 until 4) {
+            val lines = exec(
+                "content query --uri content://sms --projection _id:date:address:body " +
+                        "--where \"date>=$since AND date<=$until\" --sort \"date DESC\"",
+            ) ?: run {
+                onShellDead()
                 return false
             }
-
-            exec("content delete --uri content://sms/${target.id}") ?: return false
-            val check = exec("content query --uri content://sms/${target.id} --projection _id") ?: return false
-            val deleted = check.none { it.startsWith("Row: ") }
-            Logger.i(TAG, if (deleted) "Deleted SMS ${target.id}" else "SMS ${target.id} still present")
-
-            input.write("exit\n")
-            input.flush()
-            return deleted
-        } catch (e: Exception) {
-            Logger.e(TAG, "Root delete failed", e)
-            return false
-        } finally {
-            watchdog.interrupt()
-            process.destroy()
+            onShellAlive()
+            target = parseRows(lines).firstOrNull { matches(it, title, text) }
+            if (target != null) break
+            Thread.sleep(1500)
         }
+
+        if (target == null) {
+            Logger.i(tag, "No SMS matched notification from \"$title\"")
+            return false
+        }
+
+        exec("content delete --uri content://sms/${target.id}") ?: return false
+        val check = exec("content query --uri content://sms/${target.id} --projection _id") ?: return false
+        val deleted = check.none { it.startsWith("Row: ") }
+        Logger.i(tag, if (deleted) "Deleted SMS ${target.id}" else "SMS ${target.id} still present")
+        return deleted
     }
 }
