@@ -1,0 +1,45 @@
+name: NotiFilter SMS attach signed APK
+
+# Attaches an offline-signed APK to an existing (draft or published) release.
+# The keystore never leaves the maintainer's machine; only the signed APK is passed in by URL.
+on:
+  workflow_dispatch:
+    inputs:
+      release_id:
+        description: "Release ID"
+        required: true
+      asset_name:
+        description: "Asset file name"
+        required: true
+      url:
+        description: "Short-lived download URL of the signed APK"
+        required: true
+      sha256:
+        description: "Expected SHA-256 of the APK"
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  attach:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Download, verify and upload
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_ID: ${{ inputs.release_id }}
+          ASSET_NAME: ${{ inputs.asset_name }}
+          APK_URL: ${{ inputs.url }}
+          APK_SHA256: ${{ inputs.sha256 }}
+        run: |
+          curl -fsSL -o asset.apk "$APK_URL"
+          echo "$APK_SHA256  asset.apk" | sha256sum -c -
+          curl -fsS -X POST \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -H "Accept: application/vnd.github+json" \
+            -H "Content-Type: application/vnd.android.package-archive" \
+            --data-binary @asset.apk \
+            "https://uploads.github.com/repos/${GITHUB_REPOSITORY}/releases/${RELEASE_ID}/assets?name=${ASSET_NAME}" \
+            -o /dev/null -w "HTTP %{http_code}\n"
