@@ -50,6 +50,7 @@ fun FiltersScreen(
     goToUpsertFilterScreen: (String) -> Unit,
     goToNotificationsScreen: () -> Unit,
     goToSettingsScreen: () -> Unit,
+    goToCallBlockingScreen: () -> Unit,
     viewModel: FiltersViewModel = viewModel(factory = Provider.Factory),
 ) {
     val context = LocalContext.current
@@ -75,6 +76,13 @@ fun FiltersScreen(
     Scaffold(
         topBar = {
             AppBar(stringResource(R.string.app_name), false) {
+                IconButton(goToCallBlockingScreen) {
+                    Icon(
+                        painterResource(R.drawable.block),
+                        stringResource(R.string.call_blocking),
+                        tint = MaterialTheme.colorScheme.onSurface,
+                    )
+                }
                 IconButton(goToSettingsScreen) {
                     Icon(
                         painterResource(R.drawable.settings),

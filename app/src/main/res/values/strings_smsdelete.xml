@@ -27,4 +27,19 @@
     <string name="delete_sms_accessibility_note" translatable="false">Works only while the phone is unlocked (texts that arrive while locked are deleted right after you unlock, for up to 30 minutes). Google Messages will briefly open, then you\'re sent to the home screen. May break when Google Messages updates its UI. Only Google Messages in English is supported by default; change the label above for other languages.</string>
     <string name="sms_delete_accessibility_label" translatable="false">NotiFilter SMS: delete SMS</string>
     <string name="sms_delete_accessibility_description" translatable="false">Used only by NotiFilter SMS filters with the "Delete the SMS" action in Accessibility mode. When such a filter matches a Google Messages notification, it opens the conversation, long-presses the message, taps Delete and confirms, then goes to the home screen. It reads nothing and does nothing while no delete is pending, and only works with Google Messages.</string>
+    <!-- Call blocking -->
+    <string name="call_blocking" translatable="false">Call blocking</string>
+    <string name="call_blocking_switch" translatable="false">Block calls from these prefixes</string>
+    <string name="call_blocking_explain" translatable="false">Incoming calls whose number starts with a prefix below are rejected silently. They still appear in the call log. Hidden numbers are never blocked.</string>
+    <string name="call_blocking_unavailable" translatable="false">Call blocking needs Android 10 or newer.</string>
+    <string name="call_blocking_role_held" translatable="false">NotiFilter SMS is the call-screening app. Blocking is active.</string>
+    <string name="call_blocking_role_missing" translatable="false">NotiFilter SMS isn\'t the call-screening app, so no calls are blocked. Your phone app stays the default dialer.</string>
+    <string name="call_blocking_role_request" translatable="false">Set as call-screening app</string>
+    <string name="call_blocking_role_unavailable" translatable="false">This phone doesn\'t offer the call-screening role.</string>
+    <string name="call_blocking_prefix_hint" translatable="false">Prefix, e.g. +4420 or 0900</string>
+    <string name="call_blocking_add" translatable="false">Add</string>
+    <string name="call_blocking_remove" translatable="false">Remove</string>
+    <string name="call_blocking_empty" translatable="false">No prefixes yet.</string>
+    <string name="call_blocking_invalid" translatable="false">Enter + and digits, or digits (e.g. 0900).</string>
+    <string name="call_blocking_count" translatable="false">Calls blocked so far: %1$d</string>
 </resources>

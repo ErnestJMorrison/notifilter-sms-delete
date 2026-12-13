@@ -19,8 +19,8 @@ android {
         applicationId = "co.adityarajput.notifilter.smsdelete"
         minSdk = 29
         targetSdk = 36
-        versionCode = 41
-        versionName = "4.17.2"
+        versionCode = 42
+        versionName = "4.17.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

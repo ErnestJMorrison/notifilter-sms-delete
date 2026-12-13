@@ -2,7 +2,8 @@
 
 This is a fork of [NotiFilter](https://github.com/BURG3R5/NotiFilter) by Aditya Rajput (GPL-3.0).
 All upstream features are unchanged. It adds one filter action, **Delete the SMS**, meant for
-automatically removing spam texts that your NotiFilter filters match.
+automatically removing spam texts that your NotiFilter filters match, and simple **call blocking by
+number prefix** (Android 10+).
 
 - Package ID: `co.adityarajput.notifilter.smsdelete` (installs next to the official app), name "NotiFilter SMS"
 - Signing certificate SHA-256 (fork releases):
@@ -55,6 +56,19 @@ automatically removing spam texts that your NotiFilter filters match.
   works while Shizuku is running.
 - RCS chats are not SMS (they are not in `content://sms`) and are not handled by root or Shizuku mode.
 - Filters using this action can't be imported into the official NotiFilter.
+
+### Call blocking by prefix (Android 10+)
+
+Tap the block icon (⊘) in the top bar of the main screen. Turn on the switch, add prefixes such as
+`+4420` or `0900` (spaces, dashes and brackets are removed; any length), and tap **Set as call-screening
+app** to grant Android's call-screening role. Your phone app (e.g. Google Phone) stays the default dialer.
+
+- Incoming calls whose number starts with a prefix are rejected without ringing or a notification; they
+  still show in the call log. Hidden/unknown numbers are never blocked.
+- `+CC…` and `0…` forms are matched against each other using your SIM/network country's calling code
+  (`00` is treated as `+`).
+- Uses Android's `CallScreeningService`, which the system binds only while a call is screened; nothing runs
+  in the background. Only one app at a time can hold the call-screening role.
 
 ---
 

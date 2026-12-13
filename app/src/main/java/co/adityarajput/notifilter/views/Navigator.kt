@@ -37,6 +37,7 @@ fun Navigator(controller: NavHostController, appearanceViewModel: AppearanceView
                 { controller.navigate(UpsertFilterRoute(it)) },
                 { controller.navigate(Routes.NOTIFICATIONS.name) },
                 { controller.navigate(Routes.SETTINGS.name) },
+                { controller.navigate(Routes.CALL_BLOCKING.name) },
             )
         }
         composable<UpsertFilterRoute> {
@@ -56,6 +57,7 @@ fun Navigator(controller: NavHostController, appearanceViewModel: AppearanceView
         }
         composable(Routes.LICENSES.name) { LicensesScreen(controller::popBackStack) }
         composable(Routes.ABOUT.name) { AboutScreen(controller::popBackStack) }
+        composable(Routes.CALL_BLOCKING.name) { CallBlockingScreen(controller::popBackStack) }
     }
 }
 
@@ -66,6 +68,7 @@ enum class Routes {
     SETTINGS,
     LICENSES,
     ABOUT,
+    CALL_BLOCKING,
 }
 
 @Serializable
