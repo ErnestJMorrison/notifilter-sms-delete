@@ -20,7 +20,7 @@ android {
         minSdk = 29
         targetSdk = 36
         versionCode = 42
-        versionName = "4.17.3"
+        versionName = "4.17.3-smsdelete"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
